@@ -36,6 +36,8 @@ pedir POST /api/resenas '{"estrellas":4,"texto":"Reseña de las pruebas de integ
 esperar "El cliente escribe una reseña y se publica enseguida" 201 '"estrellas":4'
 esperar "  marcada como suya" 201 '"propia":true'
 NUEVA=$(printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+pedir POST /api/resenas '{"estrellas":5,"texto":"Segunda reseña del mismo mes."}'
+esperar "Una por mes calendario: la segunda da 409" 409 'Ya dejaste tu reseña de este mes'
 pedir GET /api/resenas
 esperar "  y aparece primera" 200 "\"datos\":[{\"id\":$NUEVA,"
 cerrar_sesion
@@ -74,4 +76,9 @@ esperar "El autor borra su reseña (con la respuesta)" 204
 pedir GET /api/resenas
 if printf '%s' "$RESPUESTA" | grep -q "\"id\":$NUEVA,"; then echo "  FALLA  la reseña borrada sigue en la lista"; FALLAS=$((FALLAS + 1)); else echo "  ok     Ya no aparece"; fi
 TOTAL=$((TOTAL + 1))
+pedir POST /api/resenas '{"estrellas":5,"texto":"Nueva reseña tras borrar la del mes."}'
+esperar "Al borrarla puede escribir otra ese mismo mes" 201 '"estrellas":5'
+REEMPLAZO=$(printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+pedir DELETE "/api/resenas/$REEMPLAZO"
+esperar "  y la borra para dejar limpio" 204
 cerrar_sesion
