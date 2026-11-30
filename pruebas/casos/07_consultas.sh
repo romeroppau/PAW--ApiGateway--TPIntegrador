@@ -20,6 +20,9 @@ iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir POST /api/pacientes/turnos/999999/atencion
 esperar "Atender un turno que no existe da 404" 404
 
+pedir POST /api/pacientes/turnos/103/atencion
+esperar "Un turno de otro día no se puede atender hoy (409)" 409 'Solo se atienden los turnos de hoy'
+
 pedir POST /api/pacientes/turnos/101/atencion
 esperar "La veterinaria inicia la atención del turno 101" 201 '"estado":"ABIERTA"'
 CONSULTA=$(printf '%s' "$RESPUESTA" | sed -n 's/^{"consulta":{"id":\([0-9]*\).*/\1/p')
