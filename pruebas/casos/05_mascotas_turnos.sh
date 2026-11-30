@@ -67,11 +67,11 @@ iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir POST /api/pacientes/turnos '{"mascota_id":101,"fecha":"2020-01-01","hora":"25:00","motivo":"PELUQUERIA"}'
 esperar "Un turno con datos inválidos da 400 con el error de cada campo" 400 '"motivos"'
 
-pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA\",\"hora\":\"19:45\",\"motivo\":\"CONSULTA\"}"
+pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA\",\"hora\":\"19:30\",\"motivo\":\"CONSULTA\"}"
 esperar "La veterinaria carga un turno para mañana" 201 '"estado":"PROGRAMADO"'
 TURNO_NUEVO=$(printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 
-pedir POST /api/pacientes/turnos "{\"mascota_id\":102,\"fecha\":\"$MANIANA\",\"hora\":\"19:45\",\"motivo\":\"CONSULTA\"}"
+pedir POST /api/pacientes/turnos "{\"mascota_id\":102,\"fecha\":\"$MANIANA\",\"hora\":\"19:30\",\"motivo\":\"CONSULTA\"}"
 esperar "Otro turno a la misma hora da 409" 409
 
 pedir POST /api/pacientes/turnos "{\"mascota_id\":999999,\"fecha\":\"$MANIANA\",\"hora\":\"19:50\",\"motivo\":\"CONSULTA\"}"
@@ -81,17 +81,27 @@ pedir POST "/api/pacientes/turnos/${TURNO_NUEVO:-0}/cancelar"
 esperar "Cancelar el turno nuevo libera el horario" 200 '"estado":"CANCELADO"'
 
 # --- Entrega 5: reprogramar un turno (veterinaria) ---
-# Dos turnos de mañana a las 19:40 y 19:20; al final se cancelan los dos y liberan sus horarios.
+# Dos turnos de mañana a las 19:40 y 18:40 (consultas de 20 minutos); al final se cancelan los dos y
+# liberan sus horarios.
 pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA\",\"hora\":\"19:40\",\"motivo\":\"CONSULTA\"}"
 TURNO_A=$(printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
-pedir POST /api/pacientes/turnos "{\"mascota_id\":102,\"fecha\":\"$MANIANA\",\"hora\":\"19:20\",\"motivo\":\"CONSULTA\"}"
+pedir POST /api/pacientes/turnos "{\"mascota_id\":102,\"fecha\":\"$MANIANA\",\"hora\":\"18:40\",\"motivo\":\"CONSULTA\"}"
 TURNO_B=$(printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 
 pedir POST "/api/pacientes/turnos/${TURNO_A:-0}/reprogramar" "{\"fecha\":\"$MANIANA\",\"hora\":\"19:25\"}"
 esperar "La veterinaria reprograma un turno" 200 '"hora":"19:25"'
 
-pedir POST "/api/pacientes/turnos/${TURNO_A:-0}/reprogramar" "{\"fecha\":\"$MANIANA\",\"hora\":\"19:20\"}"
+pedir POST "/api/pacientes/turnos/${TURNO_A:-0}/reprogramar" "{\"fecha\":\"$MANIANA\",\"hora\":\"18:40\"}"
 esperar "Reprogramar a una hora ocupada da 409 en el campo hora" 409 '"hora"'
+
+# Devolución del 29/11 (DECISIONES.md, sección 1): cada turno dura la suma de sus motivos (consulta: 20
+# minutos) y no pisa otro ni termina después del cierre (20:00).
+pedir POST "/api/pacientes/turnos/${TURNO_A:-0}/reprogramar" "{\"fecha\":\"$MANIANA\",\"hora\":\"18:50\"}"
+esperar "Reprogramar encima de otro turno da 409, con su horario" 409 'Se superpone con otro turno, de 18:40 a 19:00'
+pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA\",\"hora\":\"19:50\",\"motivo\":\"CONSULTA\"}"
+esperar "Un turno que termina después del cierre da 400" 400 'terminaría a las 20:10, después del cierre (20:00)'
+pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA\",\"hora\":\"18:20\",\"motivos\":[{\"motivo\":\"CONSULTA\"},{\"motivo\":\"CONTROL\"}]}"
+esperar "Una consulta con control dura 40 minutos y pisa el de las 18:40" 409 'este dura 40 minutos'
 
 pedir POST "/api/pacientes/turnos/${TURNO_A:-0}/reprogramar" '{"fecha":"2999-01-01","hora":"03:00"}'
 esperar "Reprogramar fuera de fecha y de horario da 400 por campo" 400 '"fecha"'
