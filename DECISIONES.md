@@ -67,6 +67,8 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 - El cliente puede **cancelar** su turno hasta **3 horas antes** (se cambia en Configuración, de 0 a 72
   horas). Más tarde,
   tiene que avisar por WhatsApp: la veterinaria lo cancela o, si no vino, lo marca ausente.
+- El **chequeo de adopción** no lo cancela el cliente: está atado a la adopción, así que lo cancela la
+  veterinaria (el cliente le escribe por WhatsApp).
 - Al cancelar, el turno queda **Cancelado**, el horario se libera y a la veterinaria le llega un aviso por la
   campana. Si era una vacuna, sigue pendiente en el calendario.
 - **El cliente no reprograma**: cancela y pide otro. Reprogramar y cancelar cualquier turno lo hace la
