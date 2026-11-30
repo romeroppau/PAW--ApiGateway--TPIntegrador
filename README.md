@@ -20,6 +20,7 @@ Es la **única entrada pública** de la API de HuellaVet. Recibe los pedidos del
 
 ## Documentación
 
+- [Decisiones](./DECISIONES.md): las reglas que decidimos como grupo y por qué (turnos, urgencias, reseñas, máximo de stock, cuenta bloqueada, permisos y lo que no hace el motor).
 - [Contrato del ApiGateway](./api/CONTRATO_API_ApiGateway.md): prefijos, reglas comunes (sesión, CSRF, errores) y qué módulo atiende cada ruta.
 - Contratos de cada módulo: carpeta `docs/api/` de cada submódulo.
 - DER y diagrama de clases: en el repo [Backend](https://github.com/romeroppau/PAW--Backend--TPIntegrador/tree/dev/docs).
