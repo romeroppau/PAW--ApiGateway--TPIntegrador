@@ -2,7 +2,8 @@
 
 Las reglas que decidimos como grupo y por qué. Las pidió el profesor en la devolución de la entrega final
 (29/11/2026): «Decisiones que conviene dejar escritas en la documentación». Cada módulo las implementa
-como dice acá; si una cambia, se cambia primero este archivo.
+como dice acá. **Si una decisión cambia o se toma una nueva mientras se programa, se cambia también acá**, en
+el mismo PR.
 
 Índice:
 1. [Turnos](#1-turnos)
@@ -50,9 +51,12 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 - Los horarios que ve el cliente salen **cada 15 minutos**. Solo aparecen los que entran enteros dentro del
   horario de atención (antes del cierre de esa franja) y no pisan otro turno.
 - **Cambiar una duración afecta solo a los turnos nuevos**: los que ya se sacaron no se mueven.
+- Cada duración va de 5 a 240 minutos, en pasos de 5. No hay sobreturnos: si hay que atender a alguien sin
+  lugar en la agenda, es una urgencia (sección 2).
 
 ### Cancelar y reprogramar
-- El cliente puede **cancelar** su turno hasta **3 horas antes** (se cambia en Configuración). Más tarde,
+- El cliente puede **cancelar** su turno hasta **3 horas antes** (se cambia en Configuración, de 0 a 72
+  horas). Más tarde,
   tiene que avisar por WhatsApp: la veterinaria lo cancela o, si no vino, lo marca ausente.
 - Al cancelar, el turno queda **Cancelado**, el horario se libera y a la veterinaria le llega un aviso por la
   campana. Si era una vacuna, sigue pendiente en el calendario.
@@ -77,13 +81,35 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 - No respeta la anticipación ni las superposiciones (es una urgencia), pero ocupa su duración en la agenda:
   los turnos que se pidan después no la pisan.
 - No le llega aviso al cliente: está en la veterinaria.
-- **Mascota que no está cargada:** solo en una urgencia la veterinaria puede dar de alta una mascota, ahí
-  mismo, y seguir con la consulta. Fuera de una urgencia, las mascotas las carga su dueño.
-  *(A definir: qué pasa si el dueño tampoco tiene cuenta. Ver el tablero de correcciones.)*
+- **La veterinaria solo da de alta mascotas en una urgencia.** Fuera de una urgencia, las mascotas las carga
+  su dueño desde su panel.
+
+### Urgencia de una mascota que no está cargada
+1. **Si el dueño ya tiene cuenta**, la veterinaria lo busca (por nombre, mail o teléfono), da de alta la
+   mascota a su nombre y sigue con la consulta. Si escribe el mail de una cuenta que ya existe, se usa esa
+   cuenta: nunca se crea otra con el mismo mail.
+2. **Si el dueño no tiene cuenta**, la veterinaria carga solo lo mínimo: **nombre, mail y teléfono** del
+   dueño, sin contraseña, y después la mascota. Esa cuenta queda **sin activar**: con ella no se puede
+   iniciar sesión, y en Clientes aparece como «Sin activar».
+3. Al guardar, la pantalla le dice a la veterinaria qué decirle al cliente: *«Decile a Juan que entre a
+   HuellaVet y se registre con este mismo mail y este mismo teléfono: ahí va a ver a Toby y su consulta»*.
+4. **Cuando el cliente se registra con ese mail**, el sistema ve que es una cuenta sin activar y le manda el
+   **código por WhatsApp al teléfono que cargó la veterinaria** (el mismo paso del registro de siempre):
+   - **El teléfono del registro tiene que coincidir** con el que cargó la veterinaria. Con el código correcto,
+     el cliente elige su contraseña y la cuenta queda activa, con su mascota, su historial y su factura.
+   - **Puede cambiar el nombre** que cargó la veterinaria: vale el que escribe él al registrarse.
+   - **Si el teléfono no coincide**, no se activa y el registro responde *«Ese mail ya está registrado en la
+     veterinaria: consultá con ellos»*, sin mostrar ningún otro dato.
+5. **Por qué el teléfono y el código, y no solo el mail:** si con poner el mail alcanzara, cualquiera que
+   supiera el mail de un cliente se quedaría con su cuenta, su mascota y su historial clínico. El código por
+   WhatsApp al teléfono que dio el dueño en la veterinaria prueba que es él.
+6. Para guardar una cuenta sin contraseña hace falta la **migración 032** (la contraseña deja de ser
+   obligatoria en la base solo para las cuentas sin activar).
 
 ## 3. Reseñas
 
-- Un cliente puede dejar **una reseña por mes calendario**.
+- Un cliente puede dejar **una reseña por mes calendario** (el mes en hora de Argentina). Las que ya existen
+  quedan como están.
 - Las reseñas **no se editan**: el cliente las puede **borrar**. Si borra la del mes, puede escribir otra ese
   mismo mes: es la forma de corregirla.
 - La veterinaria **solo responde**: no las borra ni las edita.
