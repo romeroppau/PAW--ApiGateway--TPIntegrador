@@ -97,6 +97,14 @@ esperar "A la dueña le llega el aviso con todos los motivos" 200 'turno de vacu
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 
 # --- La consulta lleva la vacuna, y el stock se carga desde ahí ---
+# Regla 2.1 (solo se atienden turnos de hoy): se reprograma el turno para hoy antes de atenderlo.
+pedir PUT /api/configuracion '{"valores":{"hora_apertura":"00:00","hora_cierre":"23:59"}}'
+HOY_CAL=$(date -u -d '-3 hours' +%Y-%m-%d)
+for HORA_CAL in 22:00 22:55 21:00 20:00 19:00; do
+  pedir POST "/api/pacientes/turnos/${TURNO_LEU:-0}/reprogramar" "{\"fecha\":\"$HOY_CAL\",\"hora\":\"$HORA_CAL\"}"
+  [ "$CODIGO" = 200 ] && break
+done
+pedir PUT /api/configuracion '{"valores":{"hora_apertura":"08:00","hora_cierre":"20:00"}}'
 pedir POST "/api/pacientes/turnos/${TURNO_LEU:-0}/atencion"
 esperar "La consulta dice qué vacunas se dan y el insumo que sirve para cada una" 201 '"insumos":[{"id":191,"nombre":"Vacuna leucemia felina (dosis)","stock":0}]'
 esperar "  (también la triple felina)" 201 '"insumos":[{"id":105,"nombre":"Vacuna triple felina (dosis)"'

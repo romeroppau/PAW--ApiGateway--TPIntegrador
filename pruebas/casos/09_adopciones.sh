@@ -266,16 +266,17 @@ esperar "Sin chequeo no se completa (409)" 409
 pedir POST /api/adopciones/101/chequeo '{"turno_id":101}'
 esperar "Un turno que no es de chequeo no sirve (400)" 400 'no es un chequeo de adopción'
 
-# El chequeo es un turno común de mañana (27/11: hoy no se puede dar un turno en una hora que ya
-# pasó, y el humo corre a cualquier hora). Se prueba con varios horarios: en dev, las corridas
-# anteriores pueden haber ocupado alguno.
-DIA_CHEQUEO=$(date -u -d '3 hours ago +1 day' +%F)
-for HORA in 19:50 19:40 19:30 19:20 19:10 19:00 18:50 18:40 18:30 18:20; do
+# El chequeo se atiende en esta misma prueba: se carga para hoy (regla 2.1: solo se atienden
+# turnos de hoy), abriendo temporalmente el horario para que corra a cualquier hora.
+pedir PUT /api/configuracion '{"valores":{"hora_apertura":"00:00","hora_cierre":"23:59"}}'
+DIA_CHEQUEO=$(date -u -d '3 hours ago' +%F)
+for HORA in 23:35 23:10 22:45 22:20 21:55 21:30 21:05 20:40 20:15 19:50; do
   pedir POST /api/pacientes/turnos "{\"mascota_id\":902,\"fecha\":\"$DIA_CHEQUEO\",\"hora\":\"$HORA\",\"motivo\":\"CHEQUEO_ADOPCION\"}"
   [ "$CODIGO" = 201 ] && break
 done
 esperar "La veterinaria carga el turno de chequeo de Pipa" 201 '"CHEQUEO_ADOPCION"'
 TURNO_CHEQUEO=$(primer_id)
+pedir PUT /api/configuracion '{"valores":{"hora_apertura":"08:00","hora_cierre":"20:00"}}'
 
 pedir POST /api/adopciones/101/chequeo "{\"turno_id\":${TURNO_CHEQUEO:-0}}"
 esperar "Y lo asocia a la adopción" 200 '"estado":"CHEQUEO_PENDIENTE"'
@@ -416,8 +417,9 @@ iniciar_sesion rescatista@prueba.huellavet 'Rescatista-Prueba-2026'
 pedir POST "/api/adopciones/${ADOPCION_CANELA2:-0}/elegir" "{\"postulacion_id\":${POSTULACION_CANELA2:-0}}"
 esperar "La rescatista lo elige" 200 '"estado":"ADOPTANTE_ELEGIDO"'
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+DIA_CANELA=$(date -u -d '3 hours ago +1 day' +%F)
 for HORA in 18:10 18:00 17:50 17:40 17:30 17:20 17:10 17:00 16:50 16:40; do
-  pedir POST /api/pacientes/turnos "{\"mascota_id\":901,\"fecha\":\"$DIA_CHEQUEO\",\"hora\":\"$HORA\",\"motivo\":\"CHEQUEO_ADOPCION\"}"
+  pedir POST /api/pacientes/turnos "{\"mascota_id\":901,\"fecha\":\"$DIA_CANELA\",\"hora\":\"$HORA\",\"motivo\":\"CHEQUEO_ADOPCION\"}"
   [ "$CODIGO" = 201 ] && break
 done
 esperar "La veterinaria carga el turno de chequeo de Canela" 201 '"CHEQUEO_ADOPCION"'
@@ -427,7 +429,7 @@ esperar "  y lo asocia a la adopción" 200 '"estado":"CHEQUEO_PENDIENTE"'
 
 # 27/11: si la veterinaria reprograma el chequeo en la agenda, el aviso le llega también al adoptante.
 for HORA in 15:50 15:40 15:30 15:20 15:10 15:00 14:50 14:40 14:30 14:20; do
-  pedir POST "/api/pacientes/turnos/${TURNO_CANELA:-0}/reprogramar" "{\"fecha\":\"$DIA_CHEQUEO\",\"hora\":\"$HORA\"}"
+  pedir POST "/api/pacientes/turnos/${TURNO_CANELA:-0}/reprogramar" "{\"fecha\":\"$DIA_CANELA\",\"hora\":\"$HORA\"}"
   [ "$CODIGO" = 200 ] && break
 done
 esperar "La veterinaria reprograma el turno del chequeo de Canela" 200 '"estado":"PROGRAMADO"'
