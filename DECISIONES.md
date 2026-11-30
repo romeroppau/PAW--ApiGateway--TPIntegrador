@@ -51,7 +51,7 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 - Los horarios que ve el cliente salen **cada 15 minutos**. Solo aparecen los que entran enteros dentro del
   horario de atención (antes del cierre de esa franja) y no pisan otro turno.
 - **Cambiar una duración afecta solo a los turnos nuevos**: los que ya se sacaron no se mueven.
-- Cada duración va de 5 a 240 minutos, en pasos de 5. No hay sobreturnos: si hay que atender a alguien sin
+- Cada duración va de 5 a 240 minutos. No hay sobreturnos: si hay que atender a alguien sin
   lugar en la agenda, es una urgencia (sección 2).
 
 ### Cancelar y reprogramar
