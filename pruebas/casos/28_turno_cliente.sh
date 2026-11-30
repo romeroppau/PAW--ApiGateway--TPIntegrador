@@ -1,0 +1,65 @@
+# shellcheck shell=bash
+# Devolución del 29/11: el cliente pide su turno desde la página (DECISIONES.md, sección 1).
+#   1.3 Horarios libres: GET /api/pacientes/turnos/disponibles, con la duración de los motivos elegidos;
+#       cada 15 minutos y también cuando termina cada turno (el hueco de un turno cancelado se ofrece).
+# Contrato: Pacientes docs/api/contrato-mascotas-turnos.md.
+es_entorno_de_prueba || return 0
+
+DIA_TC=$(date -u -d '-3 hours +20 days' +%Y-%m-%d)
+LEJOS_TC=$(date -u -d '-3 hours +61 days' +%Y-%m-%d)
+id_tc() { printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2; }
+# no_esperar "DESCRIPCIÓN" TEXTO: el último pedido dio 200 y NO trae el texto.
+no_esperar() {
+  TOTAL=$((TOTAL + 1))
+  if [ "$CODIGO" = 200 ] && ! printf '%s' "$RESPUESTA" | grep -qF -- "$2"; then
+    echo "  ok     $1"
+  else
+    FALLAS=$((FALLAS + 1)); echo "  FALLA  $1"; echo "         no esperaba \"$2\", llegó $CODIGO: $(printf '%s' "$RESPUESTA" | head -c 200)"
+  fi
+}
+turno_tc() { # MASCOTA HORA
+  pedir POST /api/pacientes/turnos "{\"mascota_id\":$1,\"fecha\":\"$DIA_TC\",\"hora\":\"$2\",\"motivo\":\"CONSULTA\"}"
+}
+
+# --- Tres consultas seguidas (20 minutos cada una) y se cancela la del medio ---
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+turno_tc 101 10:00; T1_TC=$(id_tc)
+turno_tc 102 10:20; T2_TC=$(id_tc)
+turno_tc 103 10:40; T3_TC=$(id_tc)
+esperar "La veterinaria carga tres consultas seguidas (10:00, 10:20 y 10:40)" 201 '"hora":"10:40"'
+pedir POST "/api/pacientes/turnos/${T2_TC:-0}/cancelar"
+esperar "  y cancela la del medio" 200 '"estado":"CANCELADO"'
+
+# --- Lo que ve el cliente ---
+iniciar_sesion cliente@prueba.huellavet 'Cliente-Prueba-2026'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CONSULTA"
+esperar "El cliente ve el hueco del turno cancelado (10:20), aunque no caiga en los 15 minutos" 200 '"hora":"10:20"'
+esperar "  con la duración de lo que eligió" 200 '"duracion":20'
+esperar "  y el precio de cada horario" 200 '"precio":{"base":'
+no_esperar "  y no ofrece las 10:15 (pisaría la consulta de las 10:00)" '"hora":"10:15"'
+no_esperar "  ni las 10:30 (pisaría la de las 10:40)" '"hora":"10:30"'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CASTRACION"
+esperar "Para una castración (60 minutos) dura 60" 200 '"duracion":60'
+no_esperar "  y el hueco de 20 minutos no aparece" '"hora":"10:20"'
+esperar "  pero sí las 11:00, después de la última consulta" 200 '"hora":"11:00"'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=VACUNACION,VACUNACION,CONTROL"
+esperar "Dos vacunas y un control duran la suma (50 minutos)" 200 '"duracion":50'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=3&motivos=CONSULTA"
+esperar "Se piden varios días y dice desde cuándo seguir" 200 '"siguiente":"'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$LEJOS_TC&motivos=CONSULTA"
+esperar "El cliente no ve más allá de 60 días" 400 '"desde"'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&motivos=PELUQUERIA"
+esperar "Un motivo que no existe da 400" 400 '"motivos"'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC"
+esperar "  y sin motivos, también" 400 '"motivos"'
+
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$LEJOS_TC&dias=1&motivos=CONSULTA"
+esperar "La veterinaria sí ve más allá de 60 días" 200 '"dias":['
+pedir POST "/api/pacientes/turnos/${T1_TC:-0}/cancelar"
+pedir POST "/api/pacientes/turnos/${T3_TC:-0}/cancelar"
+esperar "Se cancelan las consultas de la prueba" 200 '"estado":"CANCELADO"'
+cerrar_sesion
+
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&motivos=CONSULTA"
+esperar "Sin sesión, 401" 401
