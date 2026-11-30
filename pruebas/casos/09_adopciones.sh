@@ -282,6 +282,7 @@ esperar "Y lo asocia a la adopción" 200 '"estado":"CHEQUEO_PENDIENTE"'
 pedir POST /api/adopciones/101/completar
 esperar "Con el chequeo sin atender no se completa (409)" 409 'todavía no se atendió'
 
+turno_a_hoy "${TURNO_CHEQUEO:-0}"   # solo se atienden los turnos de hoy
 pedir POST "/api/pacientes/turnos/${TURNO_CHEQUEO:-0}/atencion"
 esperar "La veterinaria atiende el chequeo" 201
 CONSULTA_CHEQUEO=$(primer_id)

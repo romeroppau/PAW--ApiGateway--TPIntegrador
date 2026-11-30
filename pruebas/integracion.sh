@@ -17,6 +17,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 PROYECTO=huellavet-ci
+export PROYECTO_PRUEBAS=$PROYECTO   # humo.sh lo usa para llegar a la base (turno_a_hoy)
 PUERTO_APP=10080
 PUERTO_MYSQL=3317
 DIR=.ci

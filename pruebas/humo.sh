@@ -63,6 +63,17 @@ iniciar_sesion() {
 
 cerrar_sesion() { SESION=""; CSRF=""; }
 
+# turno_a_hoy ID
+# Pasa un turno a la fecha de hoy (en Argentina), directo en la base de la prueba. Solo se atienden los
+# turnos de hoy (devolución del 29/11), pero los casos cargan sus turnos para mañana: un turno de hoy no
+# se puede cargar en una hora que ya pasó, y así las pruebas andan a cualquier hora. Solo en la
+# integración (pruebas/integracion.sh), que es donde corren los casos que escriben.
+turno_a_hoy() {
+  docker exec "${PROYECTO_PRUEBAS:-huellavet-ci}-db-1" sh -c \
+    'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" -e "UPDATE turno SET fecha = DATE(UTC_TIMESTAMP() - INTERVAL 3 HOUR) WHERE id = '"${1:-0}"'"' \
+    2>/dev/null || echo "  (no se pudo pasar el turno $1 a hoy: hace falta la base de la integración)"
+}
+
 # Los casos que crean o modifican datos, o que usan las cuentas de los datos semilla,
 # empiezan con:   es_entorno_de_prueba || return 0
 # En producción (SOLO_LECTURA=1) no hay semillas y no se escribe nada: esos casos se saltean.

@@ -69,6 +69,7 @@ esperar "El turno que se sacó con la promoción la conserva" 200 "\"id\":$T_PRO
 esperar "  (con su 20 %)" 200 '"precio":{"base":20000,"descuento":20,"final":16000}'
 
 # --- La consulta toma el precio del turno y no se cambia ---
+turno_a_hoy "$T_PROMO"   # solo se atienden los turnos de hoy
 pedir POST "/api/pacientes/turnos/$T_PROMO/atencion"
 esperar "La consulta arranca con el precio del turno con descuento" 201 '"valor_base":"16000.00"'
 esperar "  y dice el precio sin descuento y el porcentaje" 201 '"precio_lista":"20000.00","descuento":20'

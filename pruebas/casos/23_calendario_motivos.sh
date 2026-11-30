@@ -96,6 +96,11 @@ pedir GET /api/notificaciones
 esperar "A la dueña le llega el aviso con todos los motivos" 200 'turno de vacunación (Leucemia felina, 2.ª dosis), vacunación (Triple felina, refuerzo anual) y control para Michi'
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 
+# --- Solo se atienden los turnos de hoy (devolución del 29/11) ---
+pedir POST "/api/pacientes/turnos/${TURNO_LEU:-0}/atencion"
+esperar "Un turno de mañana todavía no se atiende (409)" 409 '"error":"Solo se atienden los turnos de hoy: este es del'
+turno_a_hoy "${TURNO_LEU:-0}"
+
 # --- La consulta lleva la vacuna, y el stock se carga desde ahí ---
 pedir POST "/api/pacientes/turnos/${TURNO_LEU:-0}/atencion"
 esperar "La consulta dice qué vacunas se dan y el insumo que sirve para cada una" 201 '"insumos":[{"id":191,"nombre":"Vacuna leucemia felina (dosis)","stock":0}]'
