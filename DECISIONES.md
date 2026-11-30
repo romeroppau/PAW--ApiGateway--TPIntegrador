@@ -19,11 +19,15 @@ el mismo PR.
 ## 1. Turnos
 
 ### El cliente saca su turno
-- El cliente pide el turno desde su panel (**Turnos → Pedir turno**): elige su mascota, uno o más motivos y
-  un horario libre.
-- **No hace falta que la veterinaria lo apruebe**: el turno queda programado y a la veterinaria le llega un
-  aviso por la campana.
-- El cliente **no elige el chequeo de adopción**: ese turno lo sigue cargando la veterinaria.
+- El cliente pide el turno desde su panel (**Turnos → Pedir turno**): elige su mascota, uno o más motivos,
+  **primero el día** (en un calendario) y después uno de los horarios libres de ese día. También puede tocar
+  **«Ver los turnos más próximos»** y elegir entre los días que tienen lugar desde hoy. Si el día elegido no
+  se atiende o ya no le queda lugar, la pantalla lo dice.
+- **No hace falta que la veterinaria lo apruebe**: el turno queda **Programado**, como cualquier turno que
+  todavía no se atendió, y a la veterinaria le llega un aviso por la campana. Al confirmar, la pantalla
+  muestra el detalle del turno con ese estado.
+- El cliente **no elige el chequeo de adopción** (ese turno lo sigue cargando la veterinaria) **ni una
+  urgencia** (la carga la veterinaria al atenderla: sección 2).
 - **Vacunación y desparasitación**: el cliente solo puede elegir lo que el calendario sanitario de su mascota
   tiene sin dar, con la misma regla que la agenda de la veterinaria. Si la mascota todavía no tiene
   calendario, ve «La veterinaria todavía no cargó el calendario: pedí una consulta general».
@@ -58,7 +62,9 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
   libre de 13:20 a 13:40, y ni las 13:15 ni las 13:30 entrarían. Solo aparecen los horarios donde el turno
   entero entra dentro del horario de atención (antes del cierre de su franja) sin pisar otro: si eligió una
   castración (60 minutos), ese hueco de 20 minutos no aparece.
-- La pantalla muestra los días con horarios libres y, en cada uno, los horarios como botones.
+- La pantalla muestra los horarios libres del día como botones. Si el cliente cambia los motivos, los
+  horarios se vuelven a calcular con la duración nueva y el horario que había elegido se borra: el turno
+  que se guarda siempre tiene los motivos con los que se calcularon sus horarios.
 - **Cambiar una duración afecta solo a los turnos nuevos**: los que ya se sacaron no se mueven.
 - Cada duración va de 5 a 240 minutos. No hay sobreturnos: si hay que atender a alguien sin
   lugar en la agenda, es una urgencia (sección 2).
@@ -85,9 +91,15 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 - Si el cliente viene otro día, la veterinaria **reprograma el turno para hoy** y lo atiende.
 
 ### Urgencias
-- Desde **Consultas → Nueva urgencia**, la veterinaria atiende sin turno. Se crea en el momento un turno con
-  motivo **Urgencia**, ya en atención, y se abre el mismo formulario de la consulta.
-- Es la única forma de atender sin un turno del día.
+- Con el botón **Urgencia** de la agenda (al lado de **Nuevo turno**), la veterinaria atiende sin turno. Se
+  crea en el momento un turno con motivo **Urgencia**, ya en atención, y al guardar se abre el formulario de
+  la consulta.
+- Es la única forma de atender sin un turno del día. **«Nuevo turno» no ofrece el motivo Urgencia.**
+- Mientras está abierto el formulario de la urgencia (o el de un turno nuevo), se ve solo el formulario, sin
+  la agenda del día.
+- **Fecha y hora son opcionales**: si quedan vacías, la urgencia es de ahora. Pueden ser **anteriores a hoy**,
+  por si el veterinario atendió una urgencia y olvidó cargarla; **nunca futuras** (una urgencia no se
+  programa). Valen también un día que no se atiende o fuera del horario de atención.
 - **Precio**: el precio de la consulta de Configuración, **sin descuento de promoción**.
 - No respeta la anticipación ni las superposiciones (es una urgencia), pero ocupa su duración en la agenda:
   los turnos que se pidan después no la pisan.
@@ -114,8 +126,8 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 5. **Por qué el teléfono y el código, y no solo el mail:** si con poner el mail alcanzara, cualquiera que
    supiera el mail de un cliente se quedaría con su cuenta, su mascota y su historial clínico. El código por
    WhatsApp al teléfono que dio el dueño en la veterinaria prueba que es él.
-6. Para guardar una cuenta sin contraseña hace falta la **migración 032** (la contraseña deja de ser
-   obligatoria en la base solo para las cuentas sin activar).
+6. **No hace falta una migración**: la cuenta sin activar se guarda con la contraseña vacía. Ninguna
+   contraseña coincide con una vacía, así que no puede iniciar sesión hasta que el cliente la activa.
 
 ## 3. Reseñas
 
