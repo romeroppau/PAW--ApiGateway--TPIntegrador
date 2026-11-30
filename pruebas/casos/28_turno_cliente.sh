@@ -4,6 +4,7 @@
 #       cada 15 minutos y también cuando termina cada turno (el hueco de un turno cancelado se ofrece).
 #   1.4 El cliente carga su turno: solo para sus mascotas, sin el chequeo de adopción, de 1 hora a 60 días
 #       adelante y sin pisar otro turno.
+#   1.5 El cliente cancela su turno hasta las horas antes de Configuración (horas_cancelar_turno).
 # Contrato: Pacientes docs/api/contrato-mascotas-turnos.md.
 es_entorno_de_prueba || return 0
 
@@ -79,8 +80,35 @@ esperar "Más de 60 días adelante, 400" 400 'Podés pedir turno hasta 60 días 
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir GET "/api/pacientes/turnos?fecha=$DIA_TC"
 esperar "La veterinaria ve en su agenda el turno que sacó el cliente" 200 "\"id\":${TC_CLIENTE:-0},\"fecha\":\"$DIA_TC\",\"hora\":\"11:00\""
+
+# --- 1.5: el cliente cancela su turno ---
+iniciar_sesion cliente2@prueba.huellavet 'Cliente-Prueba-2026'
 pedir POST "/api/pacientes/turnos/${TC_CLIENTE:-0}/cancelar"
-esperar "  y lo cancela" 200 '"estado":"CANCELADO"'
+esperar "Otro cliente no puede cancelarlo (404)" 404
+iniciar_sesion cliente@prueba.huellavet 'Cliente-Prueba-2026'
+pedir POST "/api/pacientes/turnos/${TC_CLIENTE:-0}/cancelar"
+esperar "El dueño lo cancela (faltan 20 días)" 200 '"estado":"CANCELADO"'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CONSULTA"
+esperar "  y el horario vuelve a estar libre" 200 '"hora":"11:00"'
+pedir POST "/api/pacientes/turnos/${TC_CLIENTE:-0}/cancelar"
+esperar "  y no se cancela dos veces (409)" 409
+
+# Con 72 horas para cancelar, un turno de mañana ya no se cancela desde la página.
+MANIANA_TC=$(date -u -d '-3 hours +1 day' +%Y-%m-%d)
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+pedir PUT /api/configuracion '{"valores":{"horas_cancelar_turno":72}}'
+esperar "La veterinaria pide 72 horas para cancelar" 200 '"clave":"horas_cancelar_turno"'
+iniciar_sesion cliente@prueba.huellavet 'Cliente-Prueba-2026'
+turno_cliente_tc 101 "$MANIANA_TC" 12:00 CONSULTA
+esperar "El cliente saca un turno para mañana" 201 '"hora":"12:00"'
+TC_MANIANA=$(id_tc)
+pedir POST "/api/pacientes/turnos/${TC_MANIANA:-0}/cancelar"
+esperar "  y ya no lo puede cancelar desde la página" 409 'Falta menos de 72 horas para el turno: para cancelarlo, avisale a la veterinaria por WhatsApp'
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+pedir POST "/api/pacientes/turnos/${TC_MANIANA:-0}/cancelar"
+esperar "  la veterinaria sí lo cancela" 200 '"estado":"CANCELADO"'
+pedir PUT /api/configuracion '{"valores":{"horas_cancelar_turno":3}}'
+esperar "  y vuelve a 3 horas" 200 '"clave":"horas_cancelar_turno"'
 
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir GET "/api/pacientes/turnos/disponibles?desde=$LEJOS_TC&dias=1&motivos=CONSULTA"

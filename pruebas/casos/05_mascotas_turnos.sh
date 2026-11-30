@@ -54,8 +54,9 @@ esperar "La mascota de otro cliente da 404" 404
 pedir GET /api/pacientes/turnos
 esperar "El cliente ve los turnos de sus mascotas" 200 '"nombre":"Luna"'
 
-pedir POST /api/pacientes/turnos/102/cancelar
-esperar "Un cliente no puede cancelar turnos (403)" 403
+# Desde la devolución del 29/11 el cliente cancela sus turnos (caso 28), pero no los de otro.
+pedir POST /api/pacientes/turnos/101/cancelar
+esperar "Un cliente no puede cancelar el turno de otro cliente (404)" 404
 
 cerrar_sesion
 
