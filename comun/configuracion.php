@@ -10,6 +10,7 @@
 //
 // Uso:  $limite = Configuracion::entero('limite_stock_bajo', 10, 0, 1000);
 //       $apertura = Configuracion::hora('hora_apertura', '08:00');
+//       $dias = Configuracion::dias('dias_atencion', [1, 2, 3, 4, 5, 6]);
 class Configuracion
 {
     // Toda la tabla, leída una vez por pedido (son pocas filas).
@@ -34,6 +35,21 @@ class Configuracion
         $valor = self::valores()[$clave] ?? null;
 
         return is_string($valor) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $valor) ? $valor : $defecto;
+    }
+
+    // Días de la semana guardados como "1,3,5" (1 = lunes … 7 = domingo) → [1, 3, 5].
+    public static function dias(string $clave, array $defecto): array
+    {
+        $valor = self::valores()[$clave] ?? null;
+
+        if (!is_string($valor) || !preg_match('/^[1-7](,[1-7])*$/', $valor)) {
+            return $defecto;
+        }
+
+        $dias = array_values(array_unique(array_map('intval', explode(',', $valor))));
+        sort($dias);
+
+        return $dias;
     }
 
     // Para las pruebas: olvida lo leído (o carga valores sin base de datos).

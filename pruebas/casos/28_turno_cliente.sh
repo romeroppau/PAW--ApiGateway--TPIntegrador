@@ -56,6 +56,20 @@ esperar "  y sin motivos, también" 400 '"motivos"'
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir GET "/api/pacientes/turnos/disponibles?desde=$LEJOS_TC&dias=1&motivos=CONSULTA"
 esperar "La veterinaria sí ve más allá de 60 días" 200 '"dias":['
+
+# --- Configuración → Días que se atiende: ese día no se da turno (ni el cliente ni la agenda) ---
+DIA_SEMANA_TC=$(date -d "$DIA_TC" +%u)
+OTROS_DIAS_TC=$(for d in 1 2 3 4 5 6 7; do [ "$d" != "$DIA_SEMANA_TC" ] && printf '%s,' "$d"; done | sed 's/,$//')
+pedir PUT /api/configuracion "{\"valores\":{\"dias_atencion\":\"$OTROS_DIAS_TC\"}}"
+esperar "La veterinaria deja de atender el día de la semana de la prueba" 200 "\"valor\":\"$OTROS_DIAS_TC\""
+pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$DIA_TC\",\"hora\":\"11:00\",\"motivo\":\"CONSULTA\"}"
+esperar "  la agenda no deja cargar un turno ese día" 400 'Ese día no se atiende'
+iniciar_sesion cliente@prueba.huellavet 'Cliente-Prueba-2026'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CONSULTA"
+esperar "  y el cliente no ve ese día" 200 '"dias":[]'
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+pedir PUT /api/configuracion '{"valores":{"dias_atencion":"1,2,3,4,5,6,7"}}'
+esperar "  y vuelve a atender todos los días (como en las semillas)" 200 '"valor":"1,2,3,4,5,6,7"'
 pedir POST "/api/pacientes/turnos/${T1_TC:-0}/cancelar"
 pedir POST "/api/pacientes/turnos/${T3_TC:-0}/cancelar"
 esperar "Se cancelan las consultas de la prueba" 200 '"estado":"CANCELADO"'
