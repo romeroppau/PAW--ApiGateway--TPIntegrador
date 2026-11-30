@@ -5,6 +5,7 @@
 #   1.4 El cliente carga su turno: solo para sus mascotas, sin el chequeo de adopción, de 1 hora a 60 días
 #       adelante y sin pisar otro turno.
 #   1.5 El cliente cancela su turno hasta las horas antes de Configuración (horas_cancelar_turno).
+#   1.6 A la veterinaria le llega por la campana el turno que pidió o canceló el cliente.
 # Contrato: Pacientes docs/api/contrato-mascotas-turnos.md.
 es_entorno_de_prueba || return 0
 
@@ -80,6 +81,8 @@ esperar "Más de 60 días adelante, 400" 400 'Podés pedir turno hasta 60 días 
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir GET "/api/pacientes/turnos?fecha=$DIA_TC"
 esperar "La veterinaria ve en su agenda el turno que sacó el cliente" 200 "\"id\":${TC_CLIENTE:-0},\"fecha\":\"$DIA_TC\",\"hora\":\"11:00\""
+pedir GET /api/notificaciones
+esperar "  y le llega el aviso por la campana" 200 'Sofía Benítez pidió turno para Firulais el '
 
 # --- 1.5: el cliente cancela su turno ---
 iniciar_sesion cliente2@prueba.huellavet 'Cliente-Prueba-2026'
@@ -92,6 +95,9 @@ pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CONSUL
 esperar "  y el horario vuelve a estar libre" 200 '"hora":"11:00"'
 pedir POST "/api/pacientes/turnos/${TC_CLIENTE:-0}/cancelar"
 esperar "  y no se cancela dos veces (409)" 409
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+pedir GET /api/notificaciones
+esperar "A la veterinaria le llega que el cliente lo canceló" 200 'Sofía Benítez canceló el turno de Firulais del '
 
 # Con 72 horas para cancelar, un turno de mañana ya no se cancela desde la página.
 MANIANA_TC=$(date -u -d '-3 hours +1 day' +%Y-%m-%d)
