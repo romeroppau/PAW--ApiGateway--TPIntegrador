@@ -69,12 +69,30 @@ esperar "El turno que se sacó con la promoción la conserva" 200 "\"id\":$T_PRO
 esperar "  (con su 20 %)" 200 '"precio":{"base":20000,"descuento":20,"final":16000}'
 
 # --- La consulta toma el precio del turno y no se cambia ---
+# Regla 2.1: un turno de otro día no se atiende hoy; para verificar la consulta con descuento se usa un turno de hoy.
 pedir POST "/api/pacientes/turnos/$T_PROMO/atencion"
-esperar "La consulta arranca con el precio del turno con descuento" 201 '"valor_base":"16000.00"'
-esperar "  y dice el precio sin descuento y el porcentaje" 201 '"precio_lista":"20000.00","descuento":20'
-CONSULTA_PROMO=$(printf '%s' "$RESPUESTA" | sed -n 's/^{"consulta":{"id":\([0-9]*\).*/\1/p')
-pedir PUT "/api/pacientes/consultas/$CONSULTA_PROMO" '{"valor_base":1}'
-esperar "El valor de la consulta no se cambia a mano (400)" 400 'sale del precio del turno'
+esperar "El turno del martes no se atiende hoy (409)" 409 'Solo se atienden los turnos de hoy'
+DIA_HOY_NUM=$(date -u -d '-3 hours' +%u)
+HOY_PROMO=$(date -u -d '-3 hours' +%Y-%m-%d)
+if [ "$DIA_HOY_NUM" -le 6 ]; then
+  pedir PUT /api/configuracion '{"valores":{"hora_apertura":"00:00","hora_cierre":"23:59"}}'
+  pedir POST /api/pacientes/promociones-turnos "{\"dia_semana\":$DIA_HOY_NUM,\"franja\":\"TARDE\",\"porcentaje\":20,\"hasta\":\"$HASTA\"}"
+  PROMO_HOY=$(id_de)
+  for HORA_P in 23:25 23:00 22:35 22:10 21:45; do
+    pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$HOY_PROMO\",\"hora\":\"$HORA_P\",\"motivo\":\"CONSULTA\"}"
+    [ "$CODIGO" = 201 ] && break
+  done
+  T_PROMO_HOY=$(turno_id)
+  pedir DELETE "/api/pacientes/promociones-turnos/$PROMO_HOY"
+  pedir PUT /api/configuracion '{"valores":{"hora_apertura":"08:00","hora_cierre":"20:00"}}'
+  pedir POST "/api/pacientes/turnos/$T_PROMO_HOY/atencion"
+  esperar "La consulta arranca con el precio del turno con descuento" 201 '"valor_base":"16000.00"'
+  esperar "  y dice el precio sin descuento y el porcentaje" 201 '"precio_lista":"20000.00","descuento":20'
+  CONSULTA_PROMO=$(printf '%s' "$RESPUESTA" | sed -n 's/^{"consulta":{"id":\([0-9]*\).*/\1/p')
+  pedir PUT "/api/pacientes/consultas/$CONSULTA_PROMO" '{"valor_base":1}'
+  esperar "El valor de la consulta no se cambia a mano (400)" 400 'sale del precio del turno'
+  pedir POST "/api/pacientes/consultas/$CONSULTA_PROMO/finalizar"
+fi
 
 # --- Reprogramar es como sacarlo de nuevo ---
 pedir POST "/api/pacientes/turnos/$T_MANIANA/reprogramar" "{\"fecha\":\"$MARTES\",\"hora\":\"17:40\"}"
@@ -82,7 +100,7 @@ esperar "Reprogramado a la tarde (sin promoción ya), toma el precio de la franj
 esperar "  sin descuento" 200 '"descuento":null'
 
 # --- Limpieza: los turnos de la prueba se cancelan y el precio vuelve al de siempre ---
-pedir POST "/api/pacientes/consultas/$CONSULTA_PROMO/finalizar"
+pedir POST "/api/pacientes/turnos/$T_PROMO/cancelar"
 pedir POST "/api/pacientes/turnos/$T_MANIANA/cancelar"
 pedir POST "/api/pacientes/turnos/$T_NUEVO/cancelar"
 pedir PUT /api/configuracion '{"valores":{"precio_consulta":15000}}'
