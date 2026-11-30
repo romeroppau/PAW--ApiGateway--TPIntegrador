@@ -48,8 +48,13 @@ Cada motivo ocupa un tiempo, que la veterinaria cambia en **Configuración → T
 - Un turno con **varios motivos dura la suma**: vacunación y control son 35 minutos.
 - **Dos turnos no se pueden superponer.** La regla vale igual para el cliente y para la veterinaria: si no,
   la agenda de la veterinaria podría tener turnos que pisan los que el cliente no puede sacar.
-- Los horarios que ve el cliente salen **cada 15 minutos**. Solo aparecen los que entran enteros dentro del
-  horario de atención (antes del cierre de esa franja) y no pisan otro turno.
+- Los horarios que ve el cliente se calculan **con la duración de los motivos que eligió**, cada vez que abre
+  la pantalla (si un turno se cancela, su lugar aparece libre enseguida). Se ofrecen **cada 15 minutos y
+  también a la hora en que termina cada turno**: un turno cancelado entre dos consultas de 20 minutos deja
+  libre de 13:20 a 13:40, y ni las 13:15 ni las 13:30 entrarían. Solo aparecen los horarios donde el turno
+  entero entra dentro del horario de atención (antes del cierre de su franja) sin pisar otro: si eligió una
+  castración (60 minutos), ese hueco de 20 minutos no aparece.
+- La pantalla muestra los días con horarios libres y, en cada uno, los horarios como botones.
 - **Cambiar una duración afecta solo a los turnos nuevos**: los que ya se sacaron no se mueven.
 - Cada duración va de 5 a 240 minutos. No hay sobreturnos: si hay que atender a alguien sin
   lugar en la agenda, es una urgencia (sección 2).
