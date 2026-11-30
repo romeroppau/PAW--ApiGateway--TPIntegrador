@@ -27,6 +27,10 @@ el mismo PR.
 - **Vacunación y desparasitación**: el cliente solo puede elegir lo que el calendario sanitario de su mascota
   tiene sin dar, con la misma regla que la agenda de la veterinaria. Si la mascota todavía no tiene
   calendario, ve «La veterinaria todavía no cargó el calendario: pedí una consulta general».
+- **Días y horarios**: solo los que configuró la veterinaria. En **Configuración → Turnos** están el horario
+  de atención (una o dos franjas) y los **días que se atiende** (por defecto, de lunes a sábado). Los otros
+  días no aparecen para pedir turno y la agenda no deja cargar ni reprogramar un turno en ellos; los turnos
+  ya dados no cambian. La portada y «Contactanos» muestran esos días y ese horario.
 - **Anticipación**: como mínimo **1 hora antes** y como máximo **60 días adelante**. La veterinaria, desde
   la agenda, puede cargar turnos desde la hora actual y hasta un año adelante.
 - No hay límite de turnos programados por mascota.
