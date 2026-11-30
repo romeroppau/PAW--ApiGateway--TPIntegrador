@@ -417,8 +417,9 @@ iniciar_sesion rescatista@prueba.huellavet 'Rescatista-Prueba-2026'
 pedir POST "/api/adopciones/${ADOPCION_CANELA2:-0}/elegir" "{\"postulacion_id\":${POSTULACION_CANELA2:-0}}"
 esperar "La rescatista lo elige" 200 '"estado":"ADOPTANTE_ELEGIDO"'
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+DIA_CANELA=$(date -u -d '3 hours ago +1 day' +%F)
 for HORA in 18:10 18:00 17:50 17:40 17:30 17:20 17:10 17:00 16:50 16:40; do
-  pedir POST /api/pacientes/turnos "{\"mascota_id\":901,\"fecha\":\"$DIA_CHEQUEO\",\"hora\":\"$HORA\",\"motivo\":\"CHEQUEO_ADOPCION\"}"
+  pedir POST /api/pacientes/turnos "{\"mascota_id\":901,\"fecha\":\"$DIA_CANELA\",\"hora\":\"$HORA\",\"motivo\":\"CHEQUEO_ADOPCION\"}"
   [ "$CODIGO" = 201 ] && break
 done
 esperar "La veterinaria carga el turno de chequeo de Canela" 201 '"CHEQUEO_ADOPCION"'
@@ -428,7 +429,7 @@ esperar "  y lo asocia a la adopción" 200 '"estado":"CHEQUEO_PENDIENTE"'
 
 # 27/11: si la veterinaria reprograma el chequeo en la agenda, el aviso le llega también al adoptante.
 for HORA in 15:50 15:40 15:30 15:20 15:10 15:00 14:50 14:40 14:30 14:20; do
-  pedir POST "/api/pacientes/turnos/${TURNO_CANELA:-0}/reprogramar" "{\"fecha\":\"$DIA_CHEQUEO\",\"hora\":\"$HORA\"}"
+  pedir POST "/api/pacientes/turnos/${TURNO_CANELA:-0}/reprogramar" "{\"fecha\":\"$DIA_CANELA\",\"hora\":\"$HORA\"}"
   [ "$CODIGO" = 200 ] && break
 done
 esperar "La veterinaria reprograma el turno del chequeo de Canela" 200 '"estado":"PROGRAMADO"'
