@@ -2,6 +2,8 @@
 # Devolución del 29/11: el cliente pide su turno desde la página (DECISIONES.md, sección 1).
 #   1.3 Horarios libres: GET /api/pacientes/turnos/disponibles, con la duración de los motivos elegidos;
 #       cada 15 minutos y también cuando termina cada turno (el hueco de un turno cancelado se ofrece).
+#   1.4 El cliente carga su turno: solo para sus mascotas, sin el chequeo de adopción, de 1 hora a 60 días
+#       adelante y sin pisar otro turno.
 # Contrato: Pacientes docs/api/contrato-mascotas-turnos.md.
 es_entorno_de_prueba || return 0
 
@@ -52,6 +54,33 @@ pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&motivos=PELUQUERIA"
 esperar "Un motivo que no existe da 400" 400 '"motivos"'
 pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC"
 esperar "  y sin motivos, también" 400 '"motivos"'
+
+# --- 1.4: el cliente carga su turno ---
+turno_cliente_tc() { # MASCOTA FECHA HORA MOTIVO
+  pedir POST /api/pacientes/turnos "{\"mascota_id\":$1,\"fecha\":\"$2\",\"hora\":\"$3\",\"motivo\":\"$4\"}"
+}
+turno_cliente_tc 101 "$DIA_TC" 11:00 CONSULTA
+esperar "El cliente saca un turno para su mascota a las 11:00 (justo cuando termina el de las 10:40)" 201 '"estado":"PROGRAMADO"'
+TC_CLIENTE=$(id_tc)
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CONSULTA"
+no_esperar "  y ese horario deja de estar libre" '"hora":"11:00"'
+esperar "  pero sí el siguiente, cuando termina su consulta (11:20)" 200 '"hora":"11:20"'
+turno_cliente_tc 102 "$DIA_TC" 11:00 CONSULTA
+esperar "Otro turno a la misma hora: el horario ya no está libre" 409 'Ese horario ya no está libre: elegí otro'
+turno_cliente_tc 102 "$DIA_TC" 11:10 CONSULTA
+esperar "  y uno que lo pisa, tampoco (sin contar de quién es)" 409 'Ese horario ya no está libre: elegí otro'
+turno_cliente_tc 103 "$DIA_TC" 12:00 CONSULTA
+esperar "Para una mascota ajena, 404" 404
+turno_cliente_tc 102 "$DIA_TC" 12:00 CHEQUEO_ADOPCION
+esperar "El chequeo de adopción lo carga la veterinaria (400)" 400 'El chequeo de adopción lo carga la veterinaria'
+turno_cliente_tc 102 "$LEJOS_TC" 12:00 CONSULTA
+esperar "Más de 60 días adelante, 400" 400 'Podés pedir turno hasta 60 días adelante'
+
+iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
+pedir GET "/api/pacientes/turnos?fecha=$DIA_TC"
+esperar "La veterinaria ve en su agenda el turno que sacó el cliente" 200 "\"id\":${TC_CLIENTE:-0},\"fecha\":\"$DIA_TC\",\"hora\":\"11:00\""
+pedir POST "/api/pacientes/turnos/${TC_CLIENTE:-0}/cancelar"
+esperar "  y lo cancela" 200 '"estado":"CANCELADO"'
 
 iniciar_sesion vet@prueba.huellavet 'Vet-Prueba-2026'
 pedir GET "/api/pacientes/turnos/disponibles?desde=$LEJOS_TC&dias=1&motivos=CONSULTA"

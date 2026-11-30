@@ -120,8 +120,9 @@ esperar "Se cancela el turno reprogramado" 200 '"estado":"CANCELADO"'
 cerrar_sesion
 iniciar_sesion cliente2@prueba.huellavet 'Cliente-Prueba-2026'
 
-pedir POST /api/pacientes/turnos "{\"mascota_id\":103,\"fecha\":\"$MANIANA\",\"hora\":\"19:55\",\"motivo\":\"CONSULTA\"}"
-esperar "Un cliente no puede cargar turnos (403)" 403
+# Desde la devolución del 29/11 el cliente pide su turno (caso 28), pero solo para sus mascotas.
+pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA\",\"hora\":\"10:00\",\"motivo\":\"CONSULTA\"}"
+esperar "Un cliente no puede cargar un turno para una mascota ajena (404)" 404
 
 pedir POST /api/pacientes/turnos/102/reprogramar "{\"fecha\":\"$MANIANA\",\"hora\":\"19:55\"}"
 esperar "Un cliente no puede reprogramar turnos (403)" 403
