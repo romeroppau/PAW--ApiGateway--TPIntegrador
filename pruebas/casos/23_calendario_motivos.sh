@@ -138,7 +138,7 @@ pedir DELETE "$CAL/999999999"
 esperar "Quitar un evento que no es de la mascota da 404" 404
 
 # --- Los motivos nuevos ---
-pedir POST /api/pacientes/turnos "{\"mascota_id\":102,\"fecha\":\"$MANIANA_CAL\",\"hora\":\"17:30\",\"motivo\":\"CASTRACION\"}"
+pedir POST /api/pacientes/turnos "{\"mascota_id\":102,\"fecha\":\"$MANIANA_CAL\",\"hora\":\"18:00\",\"motivo\":\"CASTRACION\"}"
 esperar "Se saca un turno de castración (no pide nada del calendario)" 201 '"motivo":"CASTRACION"'
 esperar "  y no queda atado al calendario" 201 '"evento_sanitario":null'
 
