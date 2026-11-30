@@ -22,7 +22,7 @@ esperar "Atender un turno que no existe da 404" 404
 
 MANIANA_C=$(date -u -d '-3 hours +1 day' +%Y-%m-%d)
 for HORA_C in 18:00 17:40 17:20 17:00; do
-  pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$MANIANA_C\",\"hora\":\"$HORA_C\",\"motivo\":\"CONSULTA\"}"
+  pedir POST /api/pacientes/turnos "{\"mascota_id\":104,\"fecha\":\"$MANIANA_C\",\"hora\":\"$HORA_C\",\"motivo\":\"CONSULTA\"}"
   [ "$CODIGO" = 201 ] && break
 done
 TURNO_MANIANA=$(printf '%s' "$RESPUESTA" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
