@@ -141,7 +141,7 @@ esperar "La rescatista edita la mascota que cargó" 200 '"peso_kg":"3.50"'
 pedir GET /api/pacientes/mascotas/902/historial
 esperar "El historial clínico no es para la rescatista (403)" 403
 pedir GET /api/pacientes/turnos
-esperar "Los turnos tampoco (403)" 403
+esperar "Los turnos de sus animales sí los ve, como un cliente (devolución del 29/11)" 200 '"turnos":['
 
 pedir DELETE "/api/pacientes/mascotas/${MASCOTA_RESCATADA:-0}"
 esperar "La rescatista da de baja la mascota que cargó" 204

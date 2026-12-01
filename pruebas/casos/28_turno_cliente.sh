@@ -6,6 +6,7 @@
 #       adelante y sin pisar otro turno.
 #   1.5 El cliente cancela su turno hasta las horas antes de Configuración (horas_cancelar_turno).
 #   1.6 A la veterinaria le llega por la campana el turno que pidió o canceló el cliente.
+#   La rescatista pide, ve y cancela los turnos de los animales que tiene a cargo, igual que el cliente.
 # Contrato: Pacientes docs/api/contrato-mascotas-turnos.md.
 es_entorno_de_prueba || return 0
 
@@ -136,6 +137,29 @@ esperar "  y vuelve a atender todos los días (como en las semillas)" 200 '"valo
 pedir POST "/api/pacientes/turnos/${T1_TC:-0}/cancelar"
 pedir POST "/api/pacientes/turnos/${T3_TC:-0}/cancelar"
 esperar "Se cancelan las consultas de la prueba" 200 '"estado":"CANCELADO"'
+cerrar_sesion
+
+# --- La rescatista también pide turno por la web, para los animales que tiene a cargo ---
+iniciar_sesion rescatista@prueba.huellavet 'Rescatista-Prueba-2026'
+pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&dias=1&motivos=CONSULTA"
+esperar "La rescatista ve los horarios libres" 200 '"duracion":20'
+pedir POST /api/pacientes/mascotas '{"nombre":"Rescatado del turno","especie":"PERRO"}'
+esperar "  carga un animal rescatado" 201 '"duenio":{"id":104'
+M_RESC=$(id_tc)
+pedir GET "/api/pacientes/mascotas/${M_RESC:-0}/calendario-sanitario"
+esperar "  lee su calendario sanitario, para elegir las vacunas" 200 '"nombre":"Rescatado del turno"'
+pedir POST "/api/pacientes/mascotas/${M_RESC:-0}/calendario-sanitario" '{"plan_sanitario_id":1,"fecha_programada":"'"$DIA_TC"'"}'
+esperar "  pero no lo edita (403)" 403
+pedir POST /api/pacientes/turnos "{\"mascota_id\":101,\"fecha\":\"$DIA_TC\",\"hora\":\"12:00\",\"motivo\":\"CONSULTA\"}"
+esperar "  no pide turno para la mascota de un cliente (404)" 404
+pedir POST /api/pacientes/turnos "{\"mascota_id\":${M_RESC:-0},\"fecha\":\"$DIA_TC\",\"hora\":\"12:00\",\"motivo\":\"CONSULTA\"}"
+esperar "  pide un turno para su animal" 201 '"estado":"PROGRAMADO"'
+T_RESC=$(id_tc)
+pedir GET /api/pacientes/turnos
+esperar "  y lo ve en Mis turnos" 200 "\"id\":${T_RESC:-0},"
+pedir POST "/api/pacientes/turnos/${T_RESC:-0}/cancelar"
+esperar "  y lo cancela" 200 '"estado":"CANCELADO"'
+pedir DELETE "/api/pacientes/mascotas/${M_RESC:-0}"
 cerrar_sesion
 
 pedir GET "/api/pacientes/turnos/disponibles?desde=$DIA_TC&motivos=CONSULTA"
