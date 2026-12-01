@@ -26,6 +26,9 @@ esperar "La veterinaria ve los movimientos de todos los productos, con su nombre
 pedir GET '/api/inventario/productos/movimientos?producto=101'
 esperar "El filtro por producto trae los de ese producto" 200 '"producto_id":101'
 esperar "  y la venta de la tienda trae el número de la compra (para enlazar la factura)" 200 '"compra":"V-000101"'
+esperar "  y si la compra tiene factura (pagada: sí; devolución del 29/11)" 200 '"compra":"V-000101","compra_tiene_factura":true'
+pedir GET '/api/inventario/productos/movimientos?producto=105'
+esperar "Una compra sin pagar no tiene factura (no se enlaza)" 200 '"compra":"V-000100","compra_tiene_factura":false'
 pedir GET "/api/inventario/productos/movimientos?producto=101&desde=$HACE_UNA_SEMANA&hasta=$HOY"
 esperar "El filtro de fechas deja la venta de ayer" 200 '"compra":"V-000101"'
 pedir GET '/api/inventario/productos/movimientos?producto=101&desde=2000-01-01&hasta=2000-01-31'
