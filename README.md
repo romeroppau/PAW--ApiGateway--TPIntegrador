@@ -68,7 +68,8 @@ Navegador ──> Vercel (Frontend) ──/api/…──> Render: un contenedor 
 ├── api/CONTRATO_API_ApiGateway.md
 ├── base/
 │   ├── migrar.php            Aplica las migraciones pendientes y los permisos
-│   ├── NNN_*.sql             Migraciones (001 a 020)
+│   ├── NNN_*.sql             Migraciones (001 a 031). Hay dos 019 (reseñas y verificación del
+│   │                         WhatsApp): no se renombran, la base guarda qué archivos ya aplicó
 │   ├── permisos/             Permisos de MySQL, un archivo por migración
 │   ├── sembrar.php           Carga los datos de prueba (nunca en producción)
 │   ├── semillas/             Datos de prueba comunes (los usa la prueba de humo)
@@ -81,7 +82,8 @@ Navegador ──> Vercel (Frontend) ──/api/…──> Render: un contenedor 
 ├── pruebas/
 │   ├── integracion.sh        Levanta todo en Docker, migra, siembra y corre la prueba de humo
 │   ├── humo.sh               Herramientas de la prueba de humo
-│   └── casos/                Un archivo de casos por tema (01 a 18)
+│   └── casos/                Un archivo de casos por tema (01 a 29). Hay dos 17 (reseñas y
+│                             verificación del WhatsApp): corren los dos, en orden alfabético
 ├── .github/workflows/        Pruebas, Motor diario, Enviar avisos y Keepalive
 ├── Dockerfile · compose.yaml · .env.example
 └── autores.txt · VERSION.txt
