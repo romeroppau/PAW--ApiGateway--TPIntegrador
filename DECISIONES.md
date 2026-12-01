@@ -19,6 +19,12 @@ el mismo PR.
 ## 1. Turnos
 
 ### El cliente saca su turno
+- **Los turnos se piden solo por la web**, ya no por WhatsApp. El botón **«Pedir turno»** de la portada lleva
+  a la página de pedir turno; sin sesión, primero al login (o al registro) y, al entrar, a esa página.
+- **La rescatista también pide turno por la web**, para los animales que tiene a cargo, con las mismas reglas
+  que el cliente (todo lo de esta sección vale igual para ella): los ve en «Mis turnos» y los cancela.
+  Puede leer el calendario sanitario de esos animales para elegir las vacunas, pero no editarlo; el
+  historial clínico sigue siendo solo del cliente y de la veterinaria (sección 6).
 - El cliente pide el turno desde su panel (**Turnos → Pedir turno**): elige su mascota, uno o más motivos,
   **primero el día** (en un calendario) y después uno de los horarios libres de ese día. También puede tocar
   **«Ver los turnos más próximos»** y elegir entre los días que tienen lugar desde hoy. Si el día elegido no
