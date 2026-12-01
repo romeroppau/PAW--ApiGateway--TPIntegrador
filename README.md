@@ -278,3 +278,17 @@ Agregá solo los submódulos que realmente cambiaron, y no uses `--remote` si te
 | `Access denied` en el migrador | El usuario administrador o su contraseña no son los de esa base |
 | El WhatsApp no llega (error 131030) | Con el número de prueba de Meta, el destinatario tiene que estar verificado en la app de Meta |
 | La primera carga tarda un minuto | Render apaga el servicio tras 15 minutos sin visitas |
+
+## Uso de inteligencia artificial
+
+Usamos **Claude Code** (de Anthropic), con el modelo **Claude Opus 5.5**, como asistente de programación.
+
+**Para qué la usamos:** para escribir y revisar código, pruebas (PHPUnit, la integración del Gateway y Playwright) y documentación (contratos de la API, README y DECISIONES.md).
+
+**Qué decidimos nosotros:** qué hace el sistema y cómo tiene que funcionar. Las reglas quedaron escritas en [DECISIONES.md](https://github.com/romeroppau/PAW--ApiGateway--TPIntegrador/blob/main/DECISIONES.md).
+
+**Cómo lo revisamos:** nada entró a `dev` sin las pruebas unitarias, la integración completa del Gateway y las pruebas de Playwright en verde en GitHub Actions. Además, probamos las pantallas a mano antes de mergear.
+
+**Cómo se ve en el historial:** cada commit hecho con ayuda de la IA termina con la línea `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Para listarlos: `git log --grep="Co-Authored-By: Claude"`.
+
+**En este repo** la usamos desde el 18/11/2026, en las migraciones y semillas de la base, las pruebas de integración y DECISIONES.md.
